@@ -4,24 +4,40 @@ Ent, a plant care assistant that tracks household plants and sends daily care re
 
 ## Development
 
-Requires Node 26 (see `.node-version`) and Docker. With [Colima](https://github.com/abiosoft/colima) in
-place of Docker Desktop:
-
-```sh
-colima start --vm-type vz --mount-type virtiofs --cpu 4 --memory 8
-```
-
-Colima shares only your home folder with its VM. If the checkout lives elsewhere (or behind a symlink
-out of your home folder), add `--mount <folder>:w` for it, or `docker compose up` can't mount the repo.
+Requires Node 26 (see `.node-version`) and Docker (Docker Desktop or
+[Colima](https://github.com/abiosoft/colima)).
 
 ```sh
 npm ci
 cp .env.example .env              # then adjust
-docker compose up                 # Postgres, then migrations to the latest schema
 ```
 
-`docker compose up -d postgres` starts only the database; `npm run db:migrate` migrates it from the host
-(`npm run db:migrate -- down` rolls back one migration).
+### Local database
+
+[Task](https://taskfile.dev) (`brew install go-task`) wraps the local Postgres setup; `task --list`
+shows every task. Task is optional: CI and the npm scripts don't use it.
+
+```sh
+task db                           # start Postgres and migrate it to the latest schema
+task db:stop                      # stop the containers, keeping the data
+task db:reset                     # delete the database and start again empty (asks first)
+```
+
+On macOS, `task db` first starts a Colima VM when no Docker daemon is reachable, with the checkout
+mounted into it. To mount a wider folder (e.g. one holding several repos), set `COLIMA_MOUNT` in
+`.env`. The mount is fixed when the VM is created, so `task colima:stop` before changing it.
+
+Without Task, the same with Docker Compose:
+
+```sh
+docker compose up -d --wait postgres
+docker compose run --rm migrate   # or `npm run db:migrate` from the host
+```
+
+With Colima, start the VM yourself first and pass `--mount <folder>:w` for the checkout if it lives
+outside your home folder (or behind a symlink out of it); otherwise Compose can't mount the repo.
+
+`npm run db:migrate -- down` rolls back one migration.
 
 | Command                    | What it does                                         |
 | -------------------------- | ---------------------------------------------------- |
