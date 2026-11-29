@@ -20,12 +20,15 @@
     "test": "vitest run --project unit",
     "test:integration": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --project integration",
     "test:watch": "vitest --project unit",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "wa:listen": "node --env-file-if-exists=.env scripts/wa-listen.ts",
+    "wa:pair": "node --env-file-if-exists=.env scripts/wa-pair.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
+    "@types/qrcode-terminal": "0.12.2",
     "eslint": "10.15.0",
     "eslint-config-prettier": "10.1.8",
     "prettier": "3.10.1",
@@ -38,10 +41,13 @@
     "@ai-sdk/google": "4.0.128",
     "@ai-sdk/google-vertex": "5.0.148",
     "@ai-sdk/openai": "4.0.125",
+    "@google-cloud/kms": "6.3.0",
     "ai": "7.0.183",
+    "baileys": "7.0.0-rc14",
     "kysely": "0.29.9",
     "pg": "8.23.1",
     "pino": "10.4.0",
+    "qrcode-terminal": "0.12.0",
     "zod": "4.6.7"
   }
 }
