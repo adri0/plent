@@ -11,7 +11,7 @@ import {
 } from '../domain/messages.ts';
 import { listActiveNotes } from '../domain/notes.ts';
 import { listActivePlants, listSchedules } from '../domain/plants.ts';
-import { BOT_NAME } from '../index.ts';
+import { BOT_NAME } from '../bot.ts';
 import { RefMap } from './refs.ts';
 
 // Builds what the model sees for one trigger, ordered from stable to dynamic so the system

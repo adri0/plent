@@ -1,4 +1,4 @@
-import { BOT_NAME } from '../index.ts';
+import { BOT_NAME } from '../bot.ts';
 
 // The static system prompt: the same for every household and call, so providers can cache it.
 // First draft, covering the design's ten rules; the final text is tuned once the model is
