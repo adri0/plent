@@ -1,6 +1,11 @@
+import { proto } from 'baileys';
 import { describe, expect, it } from 'vitest';
 
-import { closeAction, statusCode } from '../../../src/channels/whatsapp/socket.ts';
+import {
+  closeAction,
+  shouldSyncHistory,
+  statusCode,
+} from '../../../src/channels/whatsapp/socket.ts';
 
 const boom = (code: number): Error =>
   Object.assign(new Error('closed'), { output: { statusCode: code } });
@@ -20,5 +25,20 @@ describe('closeAction', () => {
     expect(statusCode(boom(408))).toBe(408);
     expect(statusCode(new Error('x'))).toBeUndefined();
     expect(statusCode({ output: { statusCode: '408' } })).toBeUndefined();
+  });
+});
+
+describe('shouldSyncHistory', () => {
+  const T = proto.Message.HistorySyncType;
+
+  it('takes the syncs with LID mappings and names, not message history', () => {
+    expect(shouldSyncHistory({ syncType: T.INITIAL_BOOTSTRAP })).toBe(true);
+    expect(shouldSyncHistory({ syncType: T.PUSH_NAME })).toBe(true);
+    expect(shouldSyncHistory({ syncType: T.NON_BLOCKING_DATA })).toBe(true);
+    expect(shouldSyncHistory({ syncType: T.RECENT })).toBe(false);
+    expect(shouldSyncHistory({ syncType: T.FULL })).toBe(false);
+    expect(shouldSyncHistory({ syncType: T.ON_DEMAND })).toBe(false);
+    expect(shouldSyncHistory({ syncType: T.INITIAL_STATUS_V3 })).toBe(false);
+    expect(shouldSyncHistory({})).toBe(false);
   });
 });

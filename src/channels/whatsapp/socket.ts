@@ -1,5 +1,6 @@
 import makeWASocket, {
   Browsers,
+  proto,
   DisconnectReason,
   makeCacheableSignalKeyStore,
   type AuthenticationState,
@@ -22,8 +23,22 @@ export function baileysLogger(logger: Logger): BaileysLogger {
   return child;
 }
 
-// The one Baileys socket configuration, for the app and the pairing script. No history sync: the
-// bot only ever answers new messages, and old chats are none of its business. Not "online" on
+// History syncs the bot accepts: the ones that carry LID ↔ phone mappings and names, which Baileys
+// needs (with no sync at all it warns of unstable sessions). Message history (recent, full, on
+// demand) and status updates are refused. Whatever messages a sync carries go to Baileys'
+// `messaging-history.set` event, which the adapter doesn't listen to: the bot only answers new
+// messages, and old chats are none of its business.
+const ACCEPTED_HISTORY_SYNCS: ReadonlySet<proto.Message.HistorySyncType> = new Set([
+  proto.Message.HistorySyncType.INITIAL_BOOTSTRAP,
+  proto.Message.HistorySyncType.PUSH_NAME,
+  proto.Message.HistorySyncType.NON_BLOCKING_DATA,
+]);
+
+export function shouldSyncHistory({ syncType }: proto.Message.IHistorySyncNotification): boolean {
+  return syncType !== null && syncType !== undefined && ACCEPTED_HISTORY_SYNCS.has(syncType);
+}
+
+// The one Baileys socket configuration, for the app and the pairing script. Not "online" on
 // connect, so the phone keeps getting notifications.
 export const createSocket: SocketFactory = (auth, logger) => {
   const log = baileysLogger(logger);
@@ -33,7 +48,7 @@ export const createSocket: SocketFactory = (auth, logger) => {
     browser: Browsers.ubuntu('Ent'),
     markOnlineOnConnect: false,
     syncFullHistory: false,
-    shouldSyncHistoryMessage: () => false,
+    shouldSyncHistoryMessage: shouldSyncHistory,
     generateHighQualityLinkPreview: false,
   });
 };
