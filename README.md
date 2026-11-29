@@ -49,6 +49,8 @@ outside your home folder (or behind a symlink out of it); otherwise Compose can'
 | `npm run build`            | Compile `src/` to `dist/`                            |
 | `npm run repl`             | Chat with the agent in the terminal (needs a model)  |
 | `npm run eval`             | Run the eval suite against a model                   |
+| `npm start`                | Run the bot (WhatsApp, pipeline, agent)              |
+| `npm run seed:admin`       | Make your WhatsApp number the bot's admin            |
 | `npm run wa:pair`          | Pair the bot's WhatsApp number                       |
 | `npm run wa:listen`        | Connect WhatsApp and print the triggers it sees      |
 
@@ -121,3 +123,44 @@ npm run wa:pair -- --phone <number> # or type an 8-character code on the phone i
 npm run wa:pair -- --reset          # after a logout: drop the old session, then pair again
 npm run wa:listen                   # connect and print each trigger (--text, --echo)
 ```
+
+## Running the bot
+
+With the number paired, a model configured (`MODEL_*`) and `KMS_KEY` set:
+
+```sh
+npm run seed:admin -- --phone <your number>   # once per database: your DM takes admin commands
+npm start
+```
+
+`npm start` migrates the database, recovers unfinished work, then connects WhatsApp. Ctrl-C (or SIGTERM)
+finishes what's running before it stops. Run one at a time: the lock that keeps a second instance out
+comes with the cloud setup.
+
+**Admin commands**, in your DM with the bot: `/code` (a new activation code, valid 7 days, single use;
+stored only as a hash), `/households`, `/deactivate <id>` (an id or its first characters), `/usage`
+(model requests and tokens today), `/health`, `/help`. Your own DM is a household too: send it a code
+from `/code` to use the bot there.
+
+## Pipeline
+
+`src/pipeline/` takes the adapter's triggers. The database is the queue: each trigger is stored as
+`received` before anything happens (once: a redelivered message is ignored), so crashes, deploys and
+disconnects lose nothing.
+
+- **Intake**, one message at a time, in arrival order. In groups, a message without a mention counts
+  only as a reply to something the bot sent. Pending chats ignore everything but a valid code and store
+  none of it (5 wrong codes per chat per hour). A new DM gets the intro once. Triggers more than 12 hours
+  old are marked `skipped_stale`.
+- **Processing** (`src/queue/`): each household strictly in order, at most 3 at a time overall. The
+  router (`src/router/`) answers its own commands without the model: the admin's, `privacy`,
+  `delete our data` (confirmed by a `DELETE` reply within 10 minutes), `forget me`, photos, and the daily
+  cap. Everything else goes to the agent. The reply is stored as `pending`, sent, then recorded as `sent`.
+- **Sending** (`src/outbound/`): about one message a second overall, after 1 to 3 seconds of "typing…",
+  retried for about two minutes if WhatsApp is down.
+- **Recovery** at startup: a trigger with a `pending` reply may have been answered, so it's marked `done`
+  rather than answered twice; other unfinished triggers run again (tool calls replay, so no effect
+  happens twice).
+
+**Activation** sets the time zone from the activating person's phone country code (`Europe/Warsaw` for
++48; UTC when unknown) and says so in its message, so a household can change it.
