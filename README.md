@@ -110,16 +110,14 @@ encrypted under its row key with a 256-bit data key. The data key is stored only
 key `KMS_KEY` (plent-infra output `auth_state_kek`), in `crypto_keys`, and is unwrapped once at startup
 with Application Default Credentials.
 
-**Pairing.** Use the environment's own number, never a personal one. With `DATABASE_URL` migrated and
+**Pairing.** Each environment's number is paired once, into the database it runs against, and the
+session then survives restarts and deploys. Step by step, for local dev, the cloud and pairing again after
+a logout: [docs/whatsapp-pairing.md](docs/whatsapp-pairing.md). In short, with `DATABASE_URL` migrated and
 `KMS_KEY` set:
 
 ```sh
 npm run wa:pair                     # scan the QR code: WhatsApp → Linked devices → Link a device
-npm run wa:pair -- --phone 48600…   # or enter an 8-character code on the phone instead
+npm run wa:pair -- --phone <number> # or type an 8-character code on the phone instead
 npm run wa:pair -- --reset          # after a logout: drop the old session, then pair again
+npm run wa:listen                   # connect and print each trigger (--text, --echo)
 ```
-
-The first run also creates the data key. `npm run wa:listen` then connects and prints each trigger
-(`--text` adds the text, `--echo` answers each one, quoting it after "typing…"). Restarting it shouldn't
-ask for pairing again. The session belongs to the database it was paired into, so resetting the local
-database means pairing again.
