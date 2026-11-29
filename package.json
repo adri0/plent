@@ -2,6 +2,7 @@
   "name": "plent",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Ent, a plant care assistant",
   "type": "module",
   "engines": {
