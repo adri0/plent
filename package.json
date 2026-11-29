@@ -17,6 +17,8 @@
     "lint": "eslint .",
     "model:ping": "node --env-file-if-exists=.env scripts/model-ping.ts",
     "repl": "node --env-file-if-exists=.env scripts/repl.ts",
+    "seed:admin": "node --env-file-if-exists=.env scripts/seed-admin.ts",
+    "start": "node --env-file-if-exists=.env src/index.ts",
     "test": "vitest run --project unit",
     "test:integration": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run --project integration",
     "test:watch": "vitest --project unit",

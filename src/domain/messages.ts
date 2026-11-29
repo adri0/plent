@@ -20,12 +20,25 @@ export interface DigestPayload {
   items: DigestItem[];
 }
 
+// The bot's "reply DELETE to confirm" message: a DELETE replying to it deletes the household's
+// data until `expiresAt`.
+export interface ConfirmPayload {
+  confirm: 'delete_data';
+  expiresAt: string; // ISO instant
+}
+
+// What a trigger carries besides its text.
+export interface TriggerPayload {
+  hasMedia?: boolean; // a photo or other attachment came with it
+}
+
 export interface NewTrigger {
   chatId: string;
   externalId: string;
   senderPersonId: string;
   body: string;
   quotedMessageId?: string | undefined;
+  payload?: TriggerPayload | undefined;
   createdAt?: Date | undefined; // now by default; evals and tests set their own clock
 }
 
@@ -42,6 +55,7 @@ export async function storeTrigger(db: Db, input: NewTrigger): Promise<Message |
       sender_person_id: input.senderPersonId,
       body: input.body,
       quoted_message_id: input.quotedMessageId ?? null,
+      payload: input.payload === undefined ? null : JSON.stringify(input.payload),
       status: 'received',
       ...(input.createdAt === undefined ? {} : { created_at: input.createdAt }),
     })
@@ -54,7 +68,7 @@ export interface NewOutbound {
   chatId: string;
   kind: Exclude<MessageKind, 'trigger'>;
   body: string;
-  payload?: DigestPayload | undefined;
+  payload?: DigestPayload | ConfirmPayload | undefined;
   replyToId?: string | undefined;
   createdAt?: Date | undefined;
 }
@@ -159,5 +173,20 @@ export function isDigestPayload(payload: unknown): payload is DigestPayload {
     typeof payload === 'object' &&
     payload !== null &&
     Array.isArray((payload as { items?: unknown }).items)
+  );
+}
+
+export function isConfirmPayload(payload: unknown): payload is ConfirmPayload {
+  return (
+    typeof payload === 'object' &&
+    payload !== null &&
+    (payload as { confirm?: unknown }).confirm === 'delete_data' &&
+    typeof (payload as { expiresAt?: unknown }).expiresAt === 'string'
+  );
+}
+
+export function triggerHasMedia(payload: unknown): boolean {
+  return (
+    typeof payload === 'object' && payload !== null && (payload as TriggerPayload).hasMedia === true
   );
 }

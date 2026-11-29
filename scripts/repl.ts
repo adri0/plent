@@ -21,7 +21,7 @@ import { ensureChat } from '../src/domain/households.ts';
 import { markSent, storeOutbound } from '../src/domain/messages.ts';
 import { listDue } from '../src/domain/plants.ts';
 import { parseTimeZone } from '../src/domain/settings.ts';
-import { BOT_NAME } from '../src/index.ts';
+import { BOT_NAME } from '../src/bot.ts';
 import { createLogger } from '../src/ops/logger.ts';
 
 const { values: args } = parseArgs({
