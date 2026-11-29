@@ -156,4 +156,12 @@ describe('loadConfig', () => {
       /model\.provider/,
     );
   });
+
+  it('reads the KMS key for the WhatsApp auth state', () => {
+    const kmsKey =
+      'projects/plent-dev/locations/europe-west4/keyRings/plent/cryptoKeys/auth-state-kek';
+    expect(loadConfig({ ...base, KMS_KEY: kmsKey }).kmsKey).toBe(kmsKey);
+    expect(loadConfig({ ...base, KMS_KEY: '' }).kmsKey).toBeUndefined();
+    expect(() => loadConfig({ ...base, KMS_KEY: 'auth-state-kek' })).toThrow(/kmsKey/);
+  });
 });

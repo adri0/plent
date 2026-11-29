@@ -56,6 +56,14 @@ const configSchema = z
     logLevel: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']),
     databaseUrl: z.string().min(1),
     gcpProject: z.string().min(1).optional(),
+    // The Cloud KMS key that wraps the WhatsApp auth state's data key (plent-infra output
+    // `auth_state_kek`). Only the WhatsApp side needs it.
+    kmsKey: z
+      .string()
+      .regex(/^projects\/[^/]+\/locations\/[^/]+\/keyRings\/[^/]+\/cryptoKeys\/[^/]+$/, {
+        error: 'must be a crypto key resource name: projects/…/locations/…/keyRings/…/cryptoKeys/…',
+      })
+      .optional(),
     // Unset until the agent needs it, so the database and domain work run without a model.
     model: modelSchema.optional(),
   })
@@ -103,6 +111,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     logLevel: env.LOG_LEVEL ?? 'info',
     databaseUrl: env.DATABASE_URL,
     gcpProject: env.GCP_PROJECT,
+    kmsKey: env.KMS_KEY === '' ? undefined : env.KMS_KEY,
     model,
   });
   if (!result.success) {
