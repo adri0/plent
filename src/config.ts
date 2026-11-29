@@ -28,7 +28,7 @@ const vertexModelSchema = z
     allowNonEu: z.boolean(),
   })
   .refine((m) => m.allowNonEu || EU_LOCATIONS.has(m.location), {
-    message: 'must be an EU location (set MODEL_ALLOW_NON_EU=true to override)',
+    error: 'must be an EU location (set MODEL_ALLOW_NON_EU=true to override)',
     path: ['location'],
   });
 
