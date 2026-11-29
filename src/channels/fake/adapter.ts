@@ -1,5 +1,6 @@
 import type {
   ChatAdapter,
+  ChatRef,
   ChatEvent,
   ChatHandlers,
   InboundMessage,
@@ -17,6 +18,7 @@ export interface SentMessage extends OutboundMessage {
 export class FakeAdapter implements ChatAdapter {
   readonly channel: string;
   readonly sent: SentMessage[] = [];
+  readonly typing: { chat: ChatRef; typing: boolean }[] = [];
   private handlers: ChatHandlers | undefined;
   private nextId = 1;
 
@@ -40,7 +42,8 @@ export class FakeAdapter implements ChatAdapter {
     return Promise.resolve({ externalId });
   }
 
-  setTyping(): Promise<void> {
+  setTyping(chat: ChatRef, typing: boolean): Promise<void> {
+    this.typing.push({ chat, typing });
     return Promise.resolve();
   }
 
