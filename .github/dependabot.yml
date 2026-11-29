@@ -5,18 +5,32 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    # New releases wait a few days before Dependabot proposes them, so a hijacked release has time to be
+    # caught and pulled. Security updates skip the cooldown.
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
     groups:
-      dev-dependencies:
-        dependency-type: development
+      # One weekly PR for every minor and patch update; majors get their own PR.
+      minor-and-patch:
         update-types: [minor, patch]
-    # Baileys (added in Phase 4) is never grouped, so each update gets its own PR and a review by hand.
+        exclude-patterns: [baileys, '@whiskeysockets/baileys']
+    # Baileys (added in Phase 4) is never grouped or auto-merged, so each update gets its own PR and a
+    # review by hand.
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]
 
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 3
